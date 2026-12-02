@@ -19,7 +19,7 @@ class PersonRecord {
 }
 
 class PeopleStore {
-  static const _key = 'facelx_people_v1';
+  static const _key = 'facesdk_people_v1';
 
   Future<List<PersonRecord>> load() async {
     final prefs = await SharedPreferences.getInstance();

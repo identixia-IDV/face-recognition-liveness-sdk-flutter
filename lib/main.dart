@@ -17,17 +17,17 @@ import 'screens/settings_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await IdentixiaFaceSdk.initialize(licenseKey: kDemoLicensePlaceholder);
-  runApp(const FaceLxDemoApp());
+  runApp(const FaceSdkDemoApp());
 }
 
-class FaceLxDemoApp extends StatelessWidget {
-  const FaceLxDemoApp({super.key});
+class FaceSdkDemoApp extends StatelessWidget {
+  const FaceSdkDemoApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Face LX Flutter',
-      theme: FaceLxTheme.light(),
+      title: 'Face SDK Flutter',
+      theme: FaceSdkTheme.light(),
       home: const HomeShell(),
     );
   }

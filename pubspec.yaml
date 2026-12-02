@@ -1,5 +1,5 @@
 name: face_recognition_liveness_sdk_flutter
-description: Identixia Face LX 1.3.0 Flutter sample (photo-based flows).
+description: Identixia Face SDK 1.3.0 Flutter sample (photo-based flows).
 publish_to: "none"
 version: 1.3.0+1
 
@@ -12,7 +12,7 @@ dependencies:
   identixia_facesdk:
     git:
       url: https://github.com/identixia-IDV/facesdk-flutter.git
-      ref: v1.3.0-beta.3
+      ref: v1.3.0-beta.4
   image_picker: ^1.1.2
   path_provider: ^2.1.4
   shared_preferences: ^2.3.3

@@ -23,7 +23,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
-  final saved = prefs.getString('facelx_license');
+  final saved = prefs.getString('facesdk_license');
     if (saved != null) _controller.text = saved;
     _machineCode = await IdentixiaFaceSdk.getMachineCode();
     if (mounted) setState(() {});
@@ -31,7 +31,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _apply() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('facelx_license', _controller.text.trim());
+    await prefs.setString('facesdk_license', _controller.text.trim());
     await IdentixiaFaceSdk.close();
     await IdentixiaFaceSdk.initialize(licenseKey: _controller.text.trim());
     if (!mounted) return;

@@ -188,11 +188,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v1.3.0-beta.3"
+      ref: "v1.3.0-beta.4"
       resolved-ref: "191e1ba9b821a56d6a443803bed5a47ffe1e5bbe"
       url: "https://github.com/identixia-IDV/facesdk-flutter.git"
     source: git
-    version: "1.3.0-beta.3"
+    version: "1.3.0-beta.4"
   image_picker:
     dependency: "direct main"
     description:

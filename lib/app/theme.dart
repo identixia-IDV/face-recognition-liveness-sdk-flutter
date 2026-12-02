@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class FaceLxTheme {
+class FaceSdkTheme {
   static const brand = Color(0xFF2456EE);
   static const canvas = Color(0xFFFAFAF7);
 
