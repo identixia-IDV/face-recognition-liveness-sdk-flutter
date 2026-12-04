@@ -48,3 +48,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // camera_android_camerax 0.6.x needs this on the compile classpath (SurfaceRequest annotations).
+    implementation("androidx.concurrent:concurrent-futures:1.2.0")
+}

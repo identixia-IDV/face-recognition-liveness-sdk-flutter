@@ -1,6 +1,6 @@
 # Face SDK Flutter demo (Android + iOS only)
 
-Sample for **identixia_facesdk** `v1.3.0-beta.7` from GitHub (no local binder path).
+Sample for **identixia_facesdk** `v1.3.0-beta.9` from GitHub (no local binder path).
 
 Tabs: Overview / People / Identify / Lab / Settings.
 
@@ -40,7 +40,7 @@ flutter pub get
 identixia_facesdk:
   git:
     url: https://github.com/identixia-IDV/facesdk-flutter.git
-    ref: v1.3.0-beta.7
+    ref: v1.3.0-beta.9
 ```
 
 ## Run — Android

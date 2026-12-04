@@ -30,6 +30,17 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// camera_android_camerax compiles against camera-core annotations that need
+// androidx.concurrent.futures.CallbackToFutureAdapter on the javac classpath.
+subprojects {
+    pluginManager.withPlugin("com.android.library") {
+        dependencies.add("implementation", "androidx.concurrent:concurrent-futures:1.2.0")
+    }
+    pluginManager.withPlugin("com.android.application") {
+        dependencies.add("implementation", "androidx.concurrent:concurrent-futures:1.2.0")
+    }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }

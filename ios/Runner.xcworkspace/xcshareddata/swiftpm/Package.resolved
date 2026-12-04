@@ -1,0 +1,14 @@
+{
+  "pins" : [
+    {
+      "identity" : "facesdk-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/identixia-IDV/facesdk-ios.git",
+      "state" : {
+        "revision" : "f9eff964da54f3ccbd0822c524fa3963ee622fd6",
+        "version" : "1.3.2"
+      }
+    }
+  ],
+  "version" : 2
+}
