@@ -1,57 +1,170 @@
 import 'package:flutter/material.dart';
-import 'package:identixia_facesdk/identixia_facesdk.dart';
+import 'package:image_picker/image_picker.dart';
 
-import '../data/people_store.dart';
+import '../data/app_state.dart';
+import '../data/face_ops.dart';
+import '../data/image_util.dart';
+import '../ui/components.dart';
+import '../ui/scaffolds.dart';
 
 class IdentifyScreen extends StatefulWidget {
-  const IdentifyScreen({super.key, required this.store, required this.pickPhoto});
-
-  final PeopleStore store;
-  final Future<String?> Function() pickPhoto;
+  const IdentifyScreen({super.key});
 
   @override
   State<IdentifyScreen> createState() => _IdentifyScreenState();
 }
 
 class _IdentifyScreenState extends State<IdentifyScreen> {
-  String _log = 'Pick a probe photo to run 1:N identify.';
+  PickedImage? _probe;
+  List<Candidate>? _candidates;
+  bool _busy = false;
+  String? _error;
 
-  Future<void> _run() async {
-    final b64 = await widget.pickPhoto();
-    if (b64 == null) return;
-    final people = await widget.store.load();
-    final gallery = people
-        .map((p) => {
-              'subjectId': p.id,
-              'tag': p.name,
-              'templates': [p.templateB64],
-            })
-        .toList();
-    final result = await IdentixiaFaceSdk.identify(
-      probeImageBase64: b64,
-      gallery: gallery,
-    );
-    final candidates = (result['candidates'] as List?)?.cast<Map>() ?? [];
-    final best = candidates.isEmpty ? null : candidates.first;
+  Future<void> _run(ImageSource source) async {
+    final app = AppScope.read(context);
+    final picked = await ImageUtil.pick(source);
+    if (picked == null) return;
     setState(() {
-      _log = best == null
-          ? 'No match above threshold.'
-          : 'Best: ${best['tag']} · ${(best['similarity'] as num).toStringAsFixed(3)}';
+      _probe = picked;
+      _candidates = null;
+      _error = null;
+      _busy = true;
     });
+    try {
+      final candidates = await FaceOps.identify(
+        probeImageBase64: picked.base64,
+        people: app.people,
+        matchThreshold: app.settings.matchThreshold,
+      );
+      setState(() {
+        _candidates = candidates;
+        _busy = false;
+      });
+    } catch (e) {
+      setState(() {
+        _error = '$e';
+        _busy = false;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final app = AppScope.of(context);
+    final threshold = app.settings.matchThreshold;
+    final hasRoster = app.people.isNotEmpty;
+
+    return ScrollScreen(
+      eyebrow: '1:N search',
+      title: 'Identify',
+      subtitle: hasRoster
+          ? 'Search a probe face against all ${app.people.length} enrolled templates.'
+          : 'Enrol some faces first — Identify searches against the on-device roster.',
+      children: [
+        ImageCard(bytes: _probe?.bytes, label: 'No probe yet'),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: !hasRoster || _busy ? null : () => _run(ImageSource.camera),
+                icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                label: const Text('Camera'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: !hasRoster || _busy ? null : () => _run(ImageSource.gallery),
+                icon: const Icon(Icons.travel_explore, size: 18),
+                label: const Text('Identify'),
+              ),
+            ),
+          ],
+        ),
+        if (_busy) const LinearProgressIndicator(),
+        if (_error != null)
+          VerdictBanner(verdict: Verdict.fail, title: 'Identify failed', detail: _error),
+        if (_candidates != null) _results(context, threshold),
+      ],
+    );
+  }
+
+  Widget _results(BuildContext context, double threshold) {
+    final candidates = _candidates!;
+    if (candidates.isEmpty) {
+      return const VerdictBanner(
+        verdict: Verdict.fail,
+        title: 'No match',
+        detail: 'No enrolled face scored above the match threshold.',
+      );
+    }
+    final best = candidates.first;
+    final pass = best.similarity >= threshold;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        VerdictBanner(
+          verdict: pass ? Verdict.pass : Verdict.fail,
+          title: pass ? 'Match: ${best.tag}' : 'Below threshold',
+          detail: 'Best similarity ${best.similarity.toStringAsFixed(3)} · threshold '
+              '${threshold.toStringAsFixed(2)}',
+        ),
+        const SizedBox(height: 14),
+        SurfaceCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SectionHeader(title: 'Candidates', eyebrow: 'Ranked'),
+              const SizedBox(height: 10),
+              for (var i = 0; i < candidates.length; i++)
+                _CandidateRow(
+                  rank: i + 1,
+                  candidate: candidates[i],
+                  pass: candidates[i].similarity >= threshold,
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CandidateRow extends StatelessWidget {
+  const _CandidateRow({required this.rank, required this.candidate, required this.pass});
+  final int rank;
+  final Candidate candidate;
+  final bool pass;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final t = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Identify', style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 16),
-          FilledButton(onPressed: _run, child: const Text('Identify from gallery photo')),
-          const SizedBox(height: 16),
-          Expanded(child: SingleChildScrollView(child: Text(_log))),
+          Row(
+            children: [
+              Text('$rank', style: t.labelLarge?.copyWith(color: scheme.onSurfaceVariant)),
+              const SizedBox(width: 12),
+              Expanded(child: Text(candidate.tag, style: t.titleMedium)),
+              Text(candidate.similarity.toStringAsFixed(3),
+                  style: t.titleMedium?.copyWith(
+                      color: pass ? scheme.secondary : scheme.onSurfaceVariant)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: candidate.similarity.clamp(0, 1).toDouble(),
+              minHeight: 6,
+              backgroundColor: scheme.surfaceContainerHighest,
+              color: pass ? scheme.secondary : scheme.outline,
+            ),
+          ),
         ],
       ),
     );
